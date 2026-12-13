@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797198797380,
+      "tag": "0000_accounts_seasons_cards_packs",
+      "breakpoints": true
+    }
+  ]
+}

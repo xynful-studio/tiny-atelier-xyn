@@ -70,42 +70,69 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-paper: var(--paper);
+  --color-paper-foreground: var(--paper-foreground);
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --shadow-card: 0 18px 40px -18px oklch(0 0 0 / 0.7), 0 2px 6px oklch(0 0 0 / 0.35);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --radius: 0.75rem;
+  color-scheme: dark;
+  --background: oklch(0.16 0.025 310);
+  --foreground: oklch(0.95 0.02 85);
+  --card: oklch(0.21 0.03 310);
+  --card-foreground: oklch(0.95 0.02 85);
+  --popover: oklch(0.21 0.03 310);
+  --popover-foreground: oklch(0.95 0.02 85);
+  --primary: oklch(0.83 0.13 85);
+  --primary-foreground: oklch(0.2 0.03 310);
+  --secondary: oklch(0.27 0.035 310);
+  --secondary-foreground: oklch(0.95 0.02 85);
+  --muted: oklch(0.25 0.03 310);
+  --muted-foreground: oklch(0.74 0.03 310);
+  --accent: oklch(0.3 0.05 330);
+  --accent-foreground: oklch(0.95 0.02 85);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 85);
+  --border: oklch(0.32 0.03 310);
+  --input: oklch(0.38 0.03 310);
+  --ring: oklch(0.83 0.13 85);
+  --paper: oklch(0.95 0.025 85);
+  --paper-foreground: oklch(0.24 0.03 310);
+  --rarity-common: oklch(0.66 0.025 80);
+  --rarity-uncommon: oklch(0.7 0.12 150);
+  --rarity-rare: oklch(0.7 0.13 240);
+  --rarity-epic: oklch(0.7 0.18 320);
+  --rarity-legendary: oklch(0.8 0.15 80);
+  --gradient-foil: linear-gradient(
+    135deg,
+    oklch(0.86 0.13 85),
+    oklch(0.74 0.15 55) 45%,
+    oklch(0.88 0.1 95)
+  );
+  --gradient-night: radial-gradient(
+    120% 80% at 50% 0%,
+    oklch(0.27 0.07 320),
+    var(--background) 70%
+  );
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.21 0.03 310);
+  --sidebar-foreground: oklch(0.95 0.02 85);
+  --sidebar-primary: oklch(0.83 0.13 85);
+  --sidebar-primary-foreground: oklch(0.2 0.03 310);
+  --sidebar-accent: oklch(0.3 0.05 330);
+  --sidebar-accent-foreground: oklch(0.95 0.02 85);
+  --sidebar-border: oklch(0.32 0.03 310);
+  --sidebar-ring: oklch(0.83 0.13 85);
 }
 
 .dark {
@@ -152,5 +179,64 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+/* Card flip (pack reveal) */
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip[data-flipped="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-front {
+  transform: rotateY(180deg);
+}
+
+/* Foil shimmer on the rarest cards */
+.foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    oklch(1 0 0 / 0.45) 48%,
+    oklch(0.9 0.12 200 / 0.3) 54%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  mix-blend-mode: soft-light;
+  animation: foil-sweep 4.5s ease-in-out infinite;
+}
+@keyframes foil-sweep {
+  0% {
+    background-position: 120% 0%;
+  }
+  60%,
+  100% {
+    background-position: -40% 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foil {
+    animation: none;
+    background-position: 40% 0%;
+  }
+  .flip-inner {
+    transition: none;
   }
 }
