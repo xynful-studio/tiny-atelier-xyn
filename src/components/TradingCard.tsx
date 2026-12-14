@@ -33,12 +33,12 @@ export function TradingCard({
     <div
       style={rarityStyle(card.rarity)}
       className={cn(
-        "@container relative aspect-[5/7] w-full rounded-[5cqw] bg-paper text-paper-foreground shadow-card",
+        "@container relative aspect-[5/7] w-full",
         locked && "opacity-45 grayscale",
         className,
       )}
     >
-      <div className="flex h-full flex-col p-[5cqw]">
+      <div className="flex h-full flex-col rounded-[6cqw] bg-paper p-[5cqw] text-paper-foreground shadow-card">
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-[2.5cqw] border-[1cqw] border-(--rc)">
           {card.art_url ? (
             <img src={card.art_url} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -51,7 +51,7 @@ export function TradingCard({
           <p className="truncate font-display text-[7.5cqw] leading-tight font-semibold">
             {locked ? "Not found yet" : card.name}
           </p>
-          <div className="mt-[1.5cqw] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[2cqw] text-[4.6cqw]">
+          <div className="mt-[1.5cqw] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[2cqw] text-[5.2cqw]">
             <span className="truncate opacity-70">
               No. {String(card.number).padStart(2, "0")} · {card.artist_name}
             </span>

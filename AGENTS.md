@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Game rules (pack size, rarity odds, daily reset) live as pure functions in `src/lib/game.ts`, tested in `src/test/game.test.ts`. Why: odds and limits must be testable without a database.
+- Players never write `pack_openings` or `user_cards` from the browser; only server code (`src/lib/packs.server.ts`) inserts them after `requireSupabaseAuth`. Why: otherwise players could grant themselves cards.
+- The daily limit is enforced by the unique `(user_id, opened_on)` row claimed before cards are rolled. Why: concurrent requests must not open two packs.
+- Card visuals go through `TradingCard`; a card without `art_url` renders generated placeholder art from `CardArt`. Why: real art can replace placeholders per card without code changes.
+- Signed-in pages live under `src/routes/_authenticated/`; public season data is read through `getCurrentSeason`. Why: one gate, and the home page stays server-rendered.
+- Avatars are a fixed set of ids in `src/lib/avatars.ts`, validated again in the signup trigger. Why: no user uploads to moderate.

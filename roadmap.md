@@ -1,9 +1,9 @@
 # Roadmap
 
 ## First build
-- [ ] Accounts: email sign-in, collector name and avatar
-- [ ] Sample season with placeholder art
-- [ ] Daily card pack (1-3 cards) and collection
+- [x] Accounts: email sign-in, collector name and avatar
+- [x] Sample season with placeholder art
+- [x] Daily card pack (1-3 cards) and collection
 
 ## Later (not started)
 - Duplicates: decorate cards or burn for currency

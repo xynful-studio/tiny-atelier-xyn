@@ -65,7 +65,7 @@ function Index() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24">
       <section className="grid items-center gap-12 py-14 md:grid-cols-2 md:py-20">
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-medium tracking-wide text-primary uppercase">
             {season.name} · {formatDay(season.starts_on)} – {formatDay(season.ends_on)}
           </p>
@@ -78,9 +78,9 @@ function Index() {
           </p>
           <div className="mt-8">{cta}</div>
         </div>
-        <div className="flex justify-center px-6">
+        <div className="flex min-w-0 justify-center px-6">
           {fan.map((card, i) => (
-            <div key={card.id} className={`-mx-4 w-40 sm:w-48 ${tilt[i] ?? ""}`}>
+            <div key={card.id} className={`-mx-4 w-32 shrink-0 sm:w-48 ${tilt[i] ?? ""}`}>
               <TradingCard card={card} />
             </div>
           ))}

@@ -147,7 +147,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="min-h-screen bg-[image:var(--gradient-night)] bg-no-repeat">
+      <div className="min-h-screen overflow-x-clip bg-[image:var(--gradient-night)] bg-no-repeat">
         <SiteHeader />
         <main>
           <Outlet />
