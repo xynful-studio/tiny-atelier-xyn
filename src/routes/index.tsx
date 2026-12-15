@@ -5,7 +5,7 @@ import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { TradingCard, rarityStyle } from "@/components/TradingCard";
 import { Button } from "@/components/ui/button";
 import { RARITIES, RARITY_WEIGHTS, formatDay } from "@/lib/game";
-import { meQuery, seasonQuery } from "@/lib/queries";
+import { collectionQuery, meQuery, seasonQuery } from "@/lib/queries";
 
 const TITLE = "Tiny Atelier — collect tiny art, one pack a day";
 const DESCRIPTION =
@@ -28,6 +28,9 @@ export const Route = createFileRoute("/")({
   notFoundComponent: RouteNotFound,
 });
 
+/** The card shown in the middle of the three example cards, when the season has it. */
+const FEATURED_CARD = "Skull Hollow Hermit";
+
 const STEPS = [
   { title: "Open a pack every day", text: "One free pack a day, with 1 to 3 cards inside." },
   { title: "Chase the rarities", text: "Five tiers, from everyday commons to the rarest legendaries." },
@@ -37,6 +40,7 @@ const STEPS = [
 function Index() {
   const { data } = useSuspenseQuery(seasonQuery);
   const { data: me } = useQuery(meQuery);
+  const { data: counts } = useQuery({ ...collectionQuery, enabled: Boolean(me) });
 
   const cta = me ? (
     <Button asChild size="lg">
@@ -59,7 +63,8 @@ function Index() {
 
   const { season, cards } = data;
   const pick = (rarity: string) => cards.find((c) => c.rarity === rarity);
-  const fan = [pick("epic"), pick("legendary"), pick("rare")].filter((c) => c !== undefined);
+  const centre = cards.find((c) => c.name === FEATURED_CARD) ?? pick("legendary");
+  const fan = [pick("epic"), centre, pick("rare")].filter((c) => c !== undefined);
   const tilt = ["-rotate-8 translate-y-4", "z-10 -translate-y-2", "rotate-8 translate-y-4"];
 
   return (
@@ -102,7 +107,9 @@ function Index() {
           <div className="min-w-0">
             <h2 className="font-display text-3xl">{season.name}</h2>
             <p className="mt-1 text-muted-foreground">
-              {season.tagline} {cards.length} cards to find.
+              {season.tagline} {cards.length} cards to find
+              {me && counts ? `, ${cards.filter((c) => (counts[c.id] ?? 0) > 0).length} found so far.` : "."}{" "}
+              Each one stays hidden until you pull it.
             </p>
           </div>
           <ul className="flex flex-wrap gap-2 text-xs" aria-label="Chance of each rarity per card">
@@ -119,7 +126,11 @@ function Index() {
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {cards.map((card) => (
-            <TradingCard key={card.id} card={card} />
+            <TradingCard
+              key={card.id}
+              card={card}
+              veiled={!me || (counts?.[card.id] ?? 0) === 0}
+            />
           ))}
         </div>
       </section>

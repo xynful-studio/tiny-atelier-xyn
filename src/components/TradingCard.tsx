@@ -19,16 +19,19 @@ export function rarityStyle(rarity: Rarity): CSSProperties {
 export function TradingCard({
   card,
   locked = false,
+  veiled = false,
   count,
   className,
 }: {
   card: CardView;
   /** Not collected yet: shown dimmed with its name hidden. */
   locked?: boolean;
+  /** Art blurred out as a teaser, with the name and rarity still readable. */
+  veiled?: boolean;
   count?: number;
   className?: string;
 }) {
-  const shiny = !locked && (card.rarity === "epic" || card.rarity === "legendary");
+  const shiny = !locked && !veiled && (card.rarity === "epic" || card.rarity === "legendary");
   return (
     <div
       style={rarityStyle(card.rarity)}
@@ -40,11 +43,22 @@ export function TradingCard({
     >
       <div className="flex h-full flex-col rounded-[6cqw] bg-paper p-[5cqw] text-paper-foreground shadow-card">
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-[2.5cqw] border-[1cqw] border-(--rc)">
-          {card.art_url ? (
-            <img src={card.art_url} alt="" loading="lazy" className="h-full w-full object-cover" />
-          ) : (
-            <CardArt seed={card.number} rarity={card.rarity} />
-          )}
+          <div
+            data-veiled={veiled ? "true" : undefined}
+            className={cn("h-full w-full", veiled && "scale-125 blur-[7cqw] saturate-75")}
+          >
+            {card.art_url ? (
+              <img
+                src={card.art_url}
+                alt=""
+                loading="lazy"
+                draggable={!veiled}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <CardArt seed={card.number} rarity={card.rarity} />
+            )}
+          </div>
           {shiny && <div className="foil" />}
         </div>
         <div className="pt-[4cqw]">
