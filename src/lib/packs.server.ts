@@ -45,7 +45,13 @@ export async function openPackFor(userId: string): Promise<OpenPackResult> {
     throw new Error("Could not open the pack");
   }
 
-  const pulled = rollPack(cards);
+  // The row just claimed is the only one this player has when this is their first pack ever.
+  const { count: openings, error: countError } = await supabaseAdmin
+    .from("pack_openings")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (countError) console.error("pack count failed", countError.code);
+  const pulled = rollPack(cards, Math.random, openings === 1);
 
   const { data: owned } = await supabaseAdmin
     .from("user_cards")

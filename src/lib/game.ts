@@ -22,6 +22,9 @@ export const PACK_SIZE_WEIGHTS = [
 export const MIN_PACK_SIZE = 1;
 export const MAX_PACK_SIZE = 3;
 
+/** A collector's very first pack is always full, to start the collection. */
+export const FIRST_PACK_SIZE = MAX_PACK_SIZE;
+
 export type Rng = () => number;
 
 function pickWeighted<T>(options: readonly { value: T; weight: number }[], rng: Rng): T {
@@ -50,12 +53,18 @@ export function rollRarity(rng: Rng): Rarity {
   );
 }
 
+/** How many cards a pack holds: the first pack a collector ever opens is full, later ones roll 1-3. */
+export function packSizeFor(isFirstPack: boolean, rng: Rng): number {
+  return isFirstPack ? FIRST_PACK_SIZE : rollPackSize(rng);
+}
+
 /** Rolls one pack from a season's cards: 1-3 different cards, each slot rolling its own rarity. */
 export function rollPack<C extends { id: string; rarity: Rarity }>(
   cards: readonly C[],
   rng: Rng = Math.random,
+  isFirstPack = false,
 ): C[] {
-  const size = Math.min(rollPackSize(rng), cards.length);
+  const size = Math.min(packSizeFor(isFirstPack, rng), cards.length);
   const picked: C[] = [];
   for (let slot = 0; slot < size; slot++) {
     const rolled = RARITIES.indexOf(rollRarity(rng));

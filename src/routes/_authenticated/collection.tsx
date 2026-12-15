@@ -73,7 +73,7 @@ function CollectionPage() {
       <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {cards.map((card) => {
           const count = counts[card.id] ?? 0;
-          return <TradingCard key={card.id} card={card} locked={count === 0} count={count} />;
+          return <TradingCard key={card.id} card={card} veiled={count === 0} count={count} />;
         })}
       </div>
     </div>

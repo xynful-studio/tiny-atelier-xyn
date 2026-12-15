@@ -39,6 +39,16 @@ describe("daily pack", () => {
     expect(pack).toHaveLength(3);
   });
 
+  it("gives a collector's first pack 3 cards every time, with no repeats", () => {
+    for (let seed = 1; seed <= 500; seed++) {
+      const pack = rollPack(season, seeded(seed), true);
+      expect(pack).toHaveLength(3);
+      expect(new Set(pack.map((c) => c.id)).size).toBe(3);
+    }
+    expect(rollPack(season, () => 0, true)).toHaveLength(3);
+    expect(rollPack(season, () => 0, false)).toHaveLength(1);
+  });
+
   it("is one pack per UTC day, unlocking again at the next UTC midnight", () => {
     const morning = new Date("2026-12-13T00:00:01Z");
     const night = new Date("2026-12-13T23:59:59Z");

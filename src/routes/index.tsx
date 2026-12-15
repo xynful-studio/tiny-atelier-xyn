@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
 const FEATURED_CARD = "Skull Hollow Hermit";
 
 const STEPS = [
-  { title: "Open a pack every day", text: "One free pack a day, with 1 to 3 cards inside." },
+  { title: "Open a pack every day", text: "One free pack a day, with 1 to 3 cards inside. Your very first pack always has 3." },
   { title: "Chase the rarities", text: "Five tiers, from everyday commons to the rarest legendaries." },
   { title: "Fill the season", text: "Each season runs three months with its own set of art." },
 ];
