@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { RARITIES, nextPackAt, rollPack, rollPackSize, utcDay, type Rarity } from "@/lib/game";
+import {
+  BURN_VALUES,
+  EXTRA_PACK_COST,
+  RARITIES,
+  burnValue,
+  canAfford,
+  canBurn,
+  canBuyExtraPack,
+  nextPackAt,
+  rollPack, rollPackSize, utcDay, type Rarity } from "@/lib/game";
 
 const season = RARITIES.flatMap((rarity, t) =>
   Array.from({ length: 4 }, (_, i) => ({ id: `${rarity}-${i}`, rarity: rarity as Rarity, t })),
@@ -56,5 +65,39 @@ describe("daily pack", () => {
     expect(utcDay(night)).toBe(utcDay(morning));
     expect(nextPackAt(night).toISOString()).toBe("2026-12-14T00:00:00.000Z");
     expect(utcDay(nextPackAt(night))).not.toBe(utcDay(night));
+  });
+});
+
+describe("vessel shards", () => {
+  it("pays 1, 2, 5, 10 and 25 shards for burning a common up to a legendary", () => {
+    expect(burnValue("common")).toBe(1);
+    expect(burnValue("uncommon")).toBe(2);
+    expect(burnValue("rare")).toBe(5);
+    expect(burnValue("epic")).toBe(10);
+    expect(burnValue("legendary")).toBe(25);
+    expect(Object.keys(BURN_VALUES).sort()).toEqual([...RARITIES].sort());
+  });
+
+  it("never lets a player burn their last copy of a card", () => {
+    expect(canBurn(0)).toBe(false);
+    expect(canBurn(1)).toBe(false);
+    expect(canBurn(2)).toBe(true);
+    expect(canBurn(7)).toBe(true);
+  });
+
+  it("sells an extra pack for 10 shards, only to players who can afford it", () => {
+    expect(EXTRA_PACK_COST).toBe(10);
+    expect(canBuyExtraPack(0)).toBe(false);
+    expect(canBuyExtraPack(9)).toBe(false);
+    expect(canBuyExtraPack(10)).toBe(true);
+    expect(canBuyExtraPack(11)).toBe(true);
+    expect(canAfford(4, 5)).toBe(false);
+    expect(canAfford(5, 5)).toBe(true);
+  });
+
+  it("rolls an extra pack like a daily pack: 1 to 3 cards, never the first-pack rule", () => {
+    const sizes = new Set<number>();
+    for (let seed = 1; seed <= 2000; seed++) sizes.add(rollPack(season, seeded(seed), false).length);
+    expect([...sizes].sort()).toEqual([1, 2, 3]);
   });
 });

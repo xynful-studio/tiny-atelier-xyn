@@ -56,6 +56,49 @@ export type Database = {
           },
         ]
       }
+      extra_purchases: {
+        Row: {
+          cost: number
+          created_at: string
+          id: string
+          opened_on: string
+          season_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          created_at?: string
+          id?: string
+          opened_on: string
+          season_id: string
+          user_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          id?: string
+          opened_on?: string
+          season_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extra_purchases_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extra_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pack_openings: {
         Row: {
           created_at: string
@@ -102,6 +145,7 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          shards: number
           updated_at: string
         }
         ComputedFields: never
@@ -110,6 +154,7 @@ export type Database = {
           created_at?: string
           display_name: string
           id: string
+          shards?: number
           updated_at?: string
         }
         Update: {
@@ -117,6 +162,7 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          shards?: number
           updated_at?: string
         }
         Relationships: []
@@ -155,24 +201,27 @@ export type Database = {
       user_cards: {
         Row: {
           card_id: string
+          extra_purchase_id: string | null
           id: string
           obtained_at: string
-          pack_opening_id: string
+          pack_opening_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           card_id: string
+          extra_purchase_id?: string | null
           id?: string
           obtained_at?: string
-          pack_opening_id: string
+          pack_opening_id?: string | null
           user_id: string
         }
         Update: {
           card_id?: string
+          extra_purchase_id?: string | null
           id?: string
           obtained_at?: string
-          pack_opening_id?: string
+          pack_opening_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -181,6 +230,13 @@ export type Database = {
             columns: ["card_id"]
             isOneToOne: false
             referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_cards_extra_purchase_id_fkey"
+            columns: ["extra_purchase_id"]
+            isOneToOne: false
+            referencedRelation: "extra_purchases"
             referencedColumns: ["id"]
           },
           {
@@ -204,7 +260,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      burn_duplicate: {
+        Args: { p_card_id: string; p_shards: number; p_user_id: string }
+        Returns: Json
+      }
+      buy_extra_pack: {
+        Args: {
+          p_card_ids: string[]
+          p_cost: number
+          p_day: string
+          p_season_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       card_rarity: "common" | "uncommon" | "rare" | "epic" | "legendary"

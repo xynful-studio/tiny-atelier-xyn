@@ -82,6 +82,42 @@ export function rollPack<C extends { id: string; rarity: Rarity }>(
   return picked;
 }
 
+/** The currency earned by burning duplicates. */
+export const CURRENCY_NAME = "Vessel Shards";
+
+/** Shards paid out for burning one duplicate copy of a card of each rarity. */
+export const BURN_VALUES: Record<Rarity, number> = {
+  common: 1,
+  uncommon: 2,
+  rare: 5,
+  epic: 10,
+  legendary: 25,
+};
+
+/** What one extra pack costs, in shards. At most one extra pack a day. */
+export const EXTRA_PACK_COST = 10;
+
+export function burnValue(rarity: Rarity): number {
+  return BURN_VALUES[rarity];
+}
+
+/** A player can never burn their last copy of a card. */
+export function canBurn(copies: number): boolean {
+  return copies > 1;
+}
+
+export function canAfford(balance: number, cost: number): boolean {
+  return balance >= cost;
+}
+
+export function canBuyExtraPack(balance: number): boolean {
+  return canAfford(balance, EXTRA_PACK_COST);
+}
+
+export function formatShards(amount: number): string {
+  return `${amount} ${amount === 1 ? "shard" : "shards"}`;
+}
+
 /** The pack day: one pack per player per UTC calendar day. */
 export function utcDay(date: Date): string {
   return date.toISOString().slice(0, 10);

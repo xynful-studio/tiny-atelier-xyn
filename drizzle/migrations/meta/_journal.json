@@ -8,6 +8,13 @@
       "when": 1797198797380,
       "tag": "0000_accounts_seasons_cards_packs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797451569927,
+      "tag": "0001_vessel_shards_economy",
+      "breakpoints": true
     }
   ]
 }

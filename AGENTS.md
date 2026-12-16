@@ -37,3 +37,5 @@ use the editor.
 - Card visuals go through `TradingCard`; a card without `art_url` renders generated placeholder art from `CardArt`. Why: real art can replace placeholders per card without code changes.
 - Signed-in pages live under `src/routes/_authenticated/`; public season data is read through `getCurrentSeason`. Why: one gate, and the home page stays server-rendered.
 - Avatars are a fixed set of ids in `src/lib/avatars.ts`, validated again in the signup trigger. Why: no user uploads to moderate.
+- Shard balance changes (burning a duplicate, buying an extra pack) run as single database functions (`burn_duplicate`, `buy_extra_pack`) callable only by server code; amounts come from `src/lib/game.ts`. Why: each change must be all-or-nothing, and players can update only their name and avatar on `profiles`.
+- Extra packs are claimed in `extra_purchases` (unique per player per day), never in `pack_openings`. Why: an extra pack must not use up the daily claim or count as a first pack.

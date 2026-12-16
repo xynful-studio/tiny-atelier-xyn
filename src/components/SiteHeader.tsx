@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/queries";
 import { AvatarBadge } from "./AvatarBadge";
+import { ShardBalance } from "./Shards";
 
 export function Logo() {
   return (
@@ -57,6 +58,7 @@ export function SiteHeader() {
         </div>
         {me ? (
           <div className="flex items-center gap-1">
+            <ShardBalance amount={me.shards} />
             <Link
               to="/profile"
               className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-secondary"

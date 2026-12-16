@@ -19,7 +19,7 @@ export const meQuery = queryOptions({
     if (!user) return null;
     const { data: profile } = await supabase
       .from("profiles")
-      .select("display_name, avatar")
+      .select("display_name, avatar, shards")
       .eq("id", user.id)
       .maybeSingle();
     return {
@@ -27,6 +27,7 @@ export const meQuery = queryOptions({
       email: user.email ?? "",
       displayName: profile?.display_name ?? "Collector",
       avatar: profile?.avatar ?? "a1",
+      shards: profile?.shards ?? 0,
     };
   },
   staleTime: 60_000,
@@ -42,6 +43,21 @@ export const todayPackQuery = queryOptions({
       .eq("opened_on", utcDay(new Date()))
       .maybeSingle();
     if (error) throw new Error("Could not check today's pack");
+    if (!data) return null;
+    return { cardIds: data.user_cards.map((row) => row.card_id) };
+  },
+});
+
+/** Card ids pulled from today's extra pack, or null when none was bought today. */
+export const todayExtraQuery = queryOptions({
+  queryKey: ["today-extra"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("extra_purchases")
+      .select("id, user_cards(card_id)")
+      .eq("opened_on", utcDay(new Date()))
+      .maybeSingle();
+    if (error) throw new Error("Could not check today's extra pack");
     if (!data) return null;
     return { cardIds: data.user_cards.map((row) => row.card_id) };
   },

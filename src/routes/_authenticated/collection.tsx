@@ -1,10 +1,32 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { TradingCard } from "@/components/TradingCard";
+import { ShardIcon } from "@/components/Shards";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { collectionQuery, seasonQuery } from "@/lib/queries";
+import { burnValue, canBurn, CURRENCY_NAME, formatShards } from "@/lib/game";
+import { burnDuplicate } from "@/lib/packs.functions";
+import {
+  collectionQuery,
+  meQuery,
+  seasonQuery,
+  todayExtraQuery,
+  todayPackQuery,
+} from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/collection")({
   loader: ({ context }) =>
@@ -30,6 +52,27 @@ export const Route = createFileRoute("/_authenticated/collection")({
 function CollectionPage() {
   const { data: seasonData } = useSuspenseQuery(seasonQuery);
   const { data: counts } = useSuspenseQuery(collectionQuery);
+  const queryClient = useQueryClient();
+  const burn = useServerFn(burnDuplicate);
+  const [burningId, setBurningId] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: (cardId: string) => burn({ data: { cardId } }),
+    onSuccess: (result) => {
+      if (result.status === "burned") {
+        toast.success(`Burned one copy. +${formatShards(result.gained)}.`);
+      } else if (result.status === "last_copy") {
+        toast("That's your last copy, so it can't be burned.");
+      } else {
+        toast("You don't own that card.");
+      }
+      for (const query of [collectionQuery, meQuery, todayPackQuery, todayExtraQuery]) {
+        queryClient.invalidateQueries({ queryKey: query.queryKey });
+      }
+    },
+    onError: () => toast.error("The card wouldn't burn. Please try again."),
+    onSettled: () => setBurningId(null),
+  });
 
   if (!seasonData) {
     return (
@@ -42,6 +85,7 @@ function CollectionPage() {
   const { season, cards } = seasonData;
   const found = cards.filter((card) => (counts[card.id] ?? 0) > 0).length;
   const copies = cards.reduce((sum, card) => sum + (counts[card.id] ?? 0), 0);
+  const burning = cards.find((card) => card.id === burningId);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -73,9 +117,57 @@ function CollectionPage() {
       <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {cards.map((card) => {
           const count = counts[card.id] ?? 0;
-          return <TradingCard key={card.id} card={card} veiled={count === 0} count={count} />;
+          return (
+            <div key={card.id} className="min-w-0">
+              <TradingCard card={card} veiled={count === 0} count={count} />
+              {canBurn(count) && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="mt-2 h-auto w-full gap-1 px-2 py-1.5 text-xs whitespace-normal"
+                  disabled={mutation.isPending}
+                  aria-label={`Burn a copy of ${card.name} for ${formatShards(burnValue(card.rarity))}`}
+                  onClick={() => setBurningId(card.id)}
+                >
+                  Burn
+                  <ShardIcon className="size-3.5 text-primary" />+{formatShards(burnValue(card.rarity))}
+                </Button>
+              )}
+            </div>
+          );
         })}
       </div>
+      <AlertDialog
+        open={burning !== undefined}
+        onOpenChange={(open) => {
+          if (!open && !mutation.isPending) setBurningId(null);
+        }}
+      >
+        {burning && (
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Burn a copy of {burning.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                One of your {counts[burning.id] ?? 0} copies is destroyed for good and you get +
+                {formatShards(burnValue(burning.rarity))} ({CURRENCY_NAME}). You keep{" "}
+                {(counts[burning.id] ?? 1) - 1}.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={mutation.isPending}>Keep it</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={mutation.isPending}
+                onClick={(event) => {
+                  event.preventDefault();
+                  mutation.mutate(burning.id);
+                }}
+              >
+                {mutation.isPending ? "Burning…" : "Burn it"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
+      </AlertDialog>
     </div>
   );
 }
