@@ -18,13 +18,18 @@ export function Logo() {
           fill="var(--primary-foreground)"
         />
       </svg>
-      <span className="font-display text-xl font-semibold tracking-tight">Tiny Atelier</span>
+      <span className="font-display text-xl font-semibold tracking-tight">
+        <span className="sm:hidden" aria-hidden="true">
+          TA
+        </span>
+        <span className="sr-only sm:not-sr-only">Tiny Atelier</span>
+      </span>
     </span>
   );
 }
 
 const navLink =
-  "rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary";
+  "rounded-md px-1.5 py-1.5 text-sm sm:px-2.5 text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary";
 
 export function SiteHeader() {
   const { data: me } = useQuery(meQuery);
@@ -40,8 +45,8 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <Link to="/" className="shrink-0">
             <Logo />
           </Link>
